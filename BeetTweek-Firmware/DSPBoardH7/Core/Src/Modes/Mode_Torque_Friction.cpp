@@ -46,16 +46,24 @@ void Mode_TorqueFriction::Initialize() {
 
 
 	inputOutputDescriptors[4].enabled = true;
+	inputOutputDescriptors[4].numAugments = 2;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::BLUE;
+
 
 	inputOutputDescriptors[5].enabled = true;
+	inputOutputDescriptors[5].numAugments = 2;
 	inputOutputDescriptors[5].augments[0].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[5].augments[1].baseColor = MathExtras::Color::BLUE;
 
 	inputOutputDescriptors[6].enabled = true;
+	inputOutputDescriptors[6].numAugments = 2;
 	inputOutputDescriptors[6].augments[0].baseColor = MathExtras::Color::YELLOW;
-
+	inputOutputDescriptors[6].augments[1].baseColor = MathExtras::Color::YELLOW;
 
 	inputOutputDescriptors[7].enabled = true;
+	inputOutputDescriptors[7].numAugments = 2;
+	inputOutputDescriptors[7].augments[0].baseColor = MathExtras::Color::MAGENTA;
 	inputOutputDescriptors[7].augments[0].baseColor = MathExtras::Color::MAGENTA;
 
 
@@ -96,21 +104,51 @@ inline void Mode_TorqueFriction::UpdateLEDS(float sampleTime)
 
 inline void Mode_TorqueFriction::AudioDSPFunction(float sampleTime, int bufferSwap)
 {
-
-
 	//put angle on 1st output
-	SetDacVolts(0, MotorAngleToVolts(MathExtras::WrapMinMax(LocalMotorAngleState.currentAngle,-0.5f,0.5f)*2.0f));
+	if(inputOutputDescriptors[4].curAugment == 0)
+	{
+		SetDacVolts(0, MotorAngleToVolts(MathExtras::WrapMinMax(LocalMotorAngleState.currentAngle,-0.5f,0.5f)*ER_CV_VOLTAGE_MAX));
+	}
+
+	if(inputOutputDescriptors[4].curAugment == 1)
+	{
+		SetDacVolts(0, MotorAngleToVolts(MathExtras::WrapMinMax(LocalMotorAngleState.currentAngle,-0.5f,0.5f)*ER_CV_VOLTAGE_MAX)*2);
+	}
+
+
 
 
 	//Sin and cos of current angle
 	float theta = LocalMotorAngleState.currentAngle*M_TWO_PI;
 	float curOutputSin = arm_sin_f32(theta);
-	SetDacVolts(1, MotorAngleToVolts(curOutputSin));
 
-	SetDacVolts(2, MotorAngleToVolts(driveTorque));
+	if(inputOutputDescriptors[5].curAugment == 0)
+	{
+		SetDacVolts(1, MotorAngleToVolts(curOutputSin));
+	}
+	else if(inputOutputDescriptors[5].curAugment == 1)
+	{
+		SetDacVolts(1, MotorAngleToVolts(curOutputSin)*2);
+	}
 
-	SetDacVolts(3, -MotorAngleToVolts(LocalMotorAngleState.currentAngularVelFiltered*0.1f));
 
+	if(inputOutputDescriptors[6].curAugment == 0)
+	{
+		SetDacVolts(2, MotorAngleToVolts(driveTorque));
+	}
+	else if(inputOutputDescriptors[6].curAugment == 1)
+	{
+		SetDacVolts(2, MotorAngleToVolts(driveTorque)*2);
+	}
+
+	if(inputOutputDescriptors[7].curAugment == 0)
+	{
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*1.5f);
+	}
+	else if(inputOutputDescriptors[7].curAugment == 1)
+	{
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*1.5f*2.0f);
+	}
 }
 
 inline void Mode_TorqueFriction::KnobDSPFunction(float sampleTime)
