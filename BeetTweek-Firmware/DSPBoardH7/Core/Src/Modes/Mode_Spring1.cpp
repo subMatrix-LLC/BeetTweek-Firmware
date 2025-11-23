@@ -55,7 +55,11 @@ void Mode_Spring1::Initialize()
 
 
 	inputOutputDescriptors[4].enabled = true;
+	inputOutputDescriptors[4].numAugments = 4;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[2].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[3].baseColor = MathExtras::Color::BLUE;
 
 
 	inputOutputDescriptors[5].enabled = true;
@@ -315,36 +319,26 @@ void Mode_Spring1::AudioDSPFunction(float sampleTime, int bufferSwap)
 
 		//angle error
 		SetDacVolts(1, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX);
-		SetDacVolts(2, 0);
-
 
 		inputOutputDescriptors[5].freq = 0;
-		inputOutputDescriptors[6].freq = 0;
-
 	}
 	else if(inputOutputDescriptors[5].curAugment == 1)
 	{
 		//angle error (amplified 2X)
 		SetDacVolts(1, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX*2);
-		SetDacVolts(2, 0);
 		inputOutputDescriptors[5].freq = 0;
-		inputOutputDescriptors[6].freq = 0;
 	}
 	else if(inputOutputDescriptors[5].curAugment == 2)
 	{
 		//angle error (Unipolar)
 		SetDacVolts(1, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX + ER_CV_VOLTAGE_MAX);
-		SetDacVolts(2, 0);
 		inputOutputDescriptors[5].freq = 0;
-		inputOutputDescriptors[6].freq = 0;
 	}
 	else if(inputOutputDescriptors[5].curAugment == 3)
 	{
 		//angle error
 		SetDacVolts(1, snapFilteredMotorAngleError*8);
-		SetDacVolts(2, 0);
 		inputOutputDescriptors[5].freq = 0;
-		inputOutputDescriptors[6].freq = 0;
 	}
 	else if(inputOutputDescriptors[5].curAugment == 4)
 	{
@@ -358,7 +352,6 @@ void Mode_Spring1::AudioDSPFunction(float sampleTime, int bufferSwap)
 
 
 		SetDacVolts(1, curOsc1OutputCos*ER_CV_VOLTAGE_MAX);
-		SetDacVolts(2, MotorAngleToVolts(MathExtras::WrapMinMax(theta1,- float(M_PI_2), float(M_PI_2))/float(M_PI_2)));
 
 
 
@@ -386,14 +379,12 @@ void Mode_Spring1::AudioDSPFunction(float sampleTime, int bufferSwap)
 		inputOutputDescriptors[6].freq = curLFO2OutputFreq;
 
 
-
 		theta2 = timeAccum2*M_TWO_PI;
 
 		curOsc2OutputSin = arm_sin_f32(theta2 );
 		curOsc2OutputCos = arm_sin_f32(M_PI_2 + theta2);
 
 		SetDacVolts(1, MotorAngleToVolts(curOsc2OutputCos));
-		SetDacVolts(2, MotorAngleToVolts(MathExtras::WrapMinMax(theta2,- float(M_PI_2), float(M_PI_2))/float(M_PI_2)));
 
 		//Advance time proportional to frequency...
 		timeAccum2 += sampleTime*curLFO2OutputFreq;
@@ -402,7 +393,32 @@ void Mode_Spring1::AudioDSPFunction(float sampleTime, int bufferSwap)
 		timeAccum2 = MathExtras::WrapMinMax(timeAccum2, 0.0f, 1.0f);
 
 
+	}
 
+	if(inputOutputDescriptors[4].curAugment == 0)
+	{
+		//angle error
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX);
+
+		inputOutputDescriptors[4].freq = 0;
+	}
+	else if(inputOutputDescriptors[4].curAugment == 1)
+	{
+		//angle error (amplified 2X)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX*2);
+		inputOutputDescriptors[4].freq = 0;
+	}
+	else if(inputOutputDescriptors[4].curAugment == 2)
+	{
+		//angle error (Unipolar)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX + ER_CV_VOLTAGE_MAX);
+		inputOutputDescriptors[4].freq = 0;
+	}
+	else if(inputOutputDescriptors[4].curAugment == 3)
+	{
+		//angle error
+		SetDacVolts(0, snapFilteredMotorAngleError*8);
+		inputOutputDescriptors[4].freq = 0;
 	}
 }
 
