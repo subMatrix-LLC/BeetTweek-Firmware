@@ -105,40 +105,22 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
 
-//		if(MathExtras::Abs(driveTorque) > 0.5f)
-//		{
-//			LEDManager.SetLEDRingRangeLinear_Float(LEDPanelManager::RINGIDENTIFIER_OUTER, angleTotal-driveTorque*(1.0f/8.0f), angleTotal,
-//					(MathExtras::Color*)&MathExtras::Color::YELLOW,
-//					(MathExtras::Color*)&MathExtras::Color::YELLOW,
-//					1/8.0f);
-//		}
-
-
-
-		StandardPanelLEDDraw();
-//
-
 	}
 	else if(inputOutputDescriptors[5].curAugment == 1)
 	{
-		// Fixed LED section for augment 1
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		StandardPanelLEDDraw();
-		LEDManager.SetLEDOuterRing_Float(0.0f, 255, 0, 0); // Fixed red LED at 0 degrees
+
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 2)
 	{
-		// Fixed LED section for augment 2
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		StandardPanelLEDDraw();
-		LEDManager.SetLEDOuterRing_Float(0.25f, 0, 255, 0); // Fixed green LED at 90 degrees
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 3)
 	{
-		// Fixed LED section for augment 3
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		StandardPanelLEDDraw();
-		LEDManager.SetLEDOuterRing_Float(0.5f, 0, 0, 255); // Fixed blue LED at 180 degrees
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 4)
 	{
@@ -197,8 +179,6 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 
 		LEDManager.SetLEDOuterRing_Float(targetAngleLEDRing,  0, LED_BASE_BRIGHTNESS_255, 0);
 
-
-		StandardPanelLEDDraw();
 	}
 	else if(inputOutputDescriptors[5].curAugment == 5)
 	{
@@ -253,15 +233,18 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 
 
 
-		StandardPanelLEDDraw();
+
 		}
 	}
 
-
+	StandardPanelLEDDraw();
+	//blue led on top.
 	LEDManager.SetLEDOuterRing_Float(-snapFilteredMotorAngle,        inputOutputDescriptors[4].CurAugment().baseColor.r_*LED_BASE_BRIGHTNESS_255,
 			inputOutputDescriptors[4].CurAugment().baseColor.g_*LED_BASE_BRIGHTNESS_255,
 			inputOutputDescriptors[4].CurAugment().baseColor.b_*LED_BASE_BRIGHTNESS_255);
+
 	LEDManager.SetLEDInnerRing_Float(targetAngleLEDRing,  0, LED_BASE_BRIGHTNESS_255, 0);
+
 
 
 	//show extra signal
