@@ -111,11 +111,11 @@ void Mode_Rachet::AudioDSPFunction(float sampleTime, int bufferSwap)
 	float distance = (ratchetAngle - accumAngle);
 	if(inputOutputDescriptors[4].curAugment == 0)
 	{
-		SetDacVolts(0, MotorAngleToVolts(distance*ER_CV_VOLTAGE_MAX));
+		SetDacVolts(0, distance*ER_CV_VOLTAGE_MAX);
 	}
 	else if(inputOutputDescriptors[4].curAugment == 1)
 	{
-		SetDacVolts(0, MotorAngleToVolts(distance*ER_CV_VOLTAGE_MAX*2));
+		SetDacVolts(0, distance*ER_CV_VOLTAGE_MAX*2);
 	}
 
 
