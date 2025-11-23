@@ -47,9 +47,17 @@ void Mode_Rachet::Initialize()
 
 
 	inputOutputDescriptors[4].enabled = true;
-	inputOutputDescriptors[4].numAugments = 2;
+	inputOutputDescriptors[4].numAugments = 5;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[0].signalType = EuroRack::SignalType_CV;
 	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[1].signalType = EuroRack::SignalType_CV;
+	inputOutputDescriptors[4].augments[2].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[2].signalType = EuroRack::SignalType_LRGSIGNAL;
+	inputOutputDescriptors[4].augments[3].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[3].signalType = EuroRack::SignalType_LRGSIGNAL;
+	inputOutputDescriptors[4].augments[4].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[4].signalType = EuroRack::SignalType_CV;
 
 
 	inputOutputDescriptors[5].enabled = true;
@@ -111,11 +119,28 @@ void Mode_Rachet::AudioDSPFunction(float sampleTime, int bufferSwap)
 	float distance = (ratchetAngle - accumAngle);
 	if(inputOutputDescriptors[4].curAugment == 0)
 	{
+		//(-2.5 to 2.5)
 		SetDacVolts(0, distance*ER_CV_VOLTAGE_MAX);
 	}
 	else if(inputOutputDescriptors[4].curAugment == 1)
 	{
-		SetDacVolts(0, distance*ER_CV_VOLTAGE_MAX*2);
+		//(-5 to 5)
+		SetDacVolts(0, distance*ER_VOLTAGE_GATE_MAX);
+	}
+	else if(inputOutputDescriptors[4].curAugment == 2)
+	{
+		//(-8 to 8)
+		SetDacVolts(0, distance*ER_VOLTAGE_OUT_MAX);
+	}
+	else if(inputOutputDescriptors[4].curAugment == 3)
+	{
+		//(0 to 5)
+		SetDacVolts(0, distance*ER_VOLTAGE_GATE_MAX + ER_VOLTAGE_GATE_MAX);
+	}
+	else if(inputOutputDescriptors[4].curAugment == 4)
+	{
+		//(0 to 8)
+		SetDacVolts(0, distance*ER_CV_VOLTAGE_MAX + ER_CV_VOLTAGE_MAX);
 	}
 
 

@@ -55,11 +55,13 @@ void Mode_Spring1::Initialize()
 
 
 	inputOutputDescriptors[4].enabled = true;
-	inputOutputDescriptors[4].numAugments = 4;
+	inputOutputDescriptors[4].numAugments = 6;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::BLUE;
 	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::BLUE;
 	inputOutputDescriptors[4].augments[2].baseColor = MathExtras::Color::BLUE;
 	inputOutputDescriptors[4].augments[3].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[4].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[5].baseColor = MathExtras::Color::BLUE;
 
 
 	inputOutputDescriptors[5].enabled = true;
@@ -69,8 +71,7 @@ void Mode_Spring1::Initialize()
 	inputOutputDescriptors[5].augments[2].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[5].augments[3].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[5].augments[4].baseColor = MathExtras::Color::RED;
-	inputOutputDescriptors[5].augments[5].baseColor = MathExtras::Color::RED;
-	inputOutputDescriptors[5].numAugments = 6;
+	inputOutputDescriptors[5].numAugments = 5;
 
 
 	inputOutputDescriptors[6].enabled = true;
@@ -395,29 +396,36 @@ void Mode_Spring1::AudioDSPFunction(float sampleTime, int bufferSwap)
 
 	if(inputOutputDescriptors[4].curAugment == 0)
 	{
-		//angle error
+		//angle error (-2.5 to 2.5)
 		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX);
 
 		inputOutputDescriptors[4].freq = 0;
 	}
 	else if(inputOutputDescriptors[4].curAugment == 1)
 	{
-		//angle error (amplified 2X)
-		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX*2);
+		//angle error (-5 to 5)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_GATE_MAX);
 		inputOutputDescriptors[4].freq = 0;
 	}
 	else if(inputOutputDescriptors[4].curAugment == 2)
 	{
-		//angle error (Unipolar)
+		//angle error (0 to 5)
 		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX + ER_CV_VOLTAGE_MAX);
 		inputOutputDescriptors[4].freq = 0;
 	}
 	else if(inputOutputDescriptors[4].curAugment == 3)
 	{
-		//angle error
-		SetDacVolts(0, snapFilteredMotorAngleError*8);
+		//angle error (-8 to 8)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_OUT_MAX);
 		inputOutputDescriptors[4].freq = 0;
 	}
+	else if(inputOutputDescriptors[4].curAugment == 4)
+	{
+		//angle error (0 to 8)
+		SetDacVolts(0, snapFilteredMotorAngleError*(ER_VOLTAGE_OUT_MAX*0.5f) + (ER_VOLTAGE_OUT_MAX*0.5f));
+		inputOutputDescriptors[4].freq = 0;
+	}
+
 }
 
 

@@ -137,12 +137,13 @@
 #define ER_CV_VOLTAGE_MAX (2.5f)
 #define ER_CV_VOLTAGE_MIN (-2.5f)
 
+
 #define ER_SS_VOLTAGE_MAX (ER_CV_VOLTAGE_MAX*0.1)
 #define ER_SS_VOLTAGE_MIN (ER_CV_VOLTAGE_MIN*0.1)
 
-
-#define ER_GATE_THRESH_VOLT (2.5f)
-#define ER_GATE_HALF_HIST_VOLT (5.0f*0.05f)
+#define ER_VOLTAGE_GATE_MAX (5.0f)
+#define ER_GATE_THRESH_VOLT (ER_VOLTAGE_GATE_MAX*0.5f)
+#define ER_GATE_HALF_HIST_VOLT (ER_VOLTAGE_GATE_MAX*0.05f)
 
 
 namespace EuroRack
@@ -172,7 +173,7 @@ inline float SignalVoltMax(SignalType signalType)
 		case SignalType_SMSIGNAL_1: return ER_CV_VOLTAGE_MAX*0.1f;
 		case SignalType_LRGSIGNAL: return 8.0f;
 		case SignalType_CV: return ER_CV_VOLTAGE_MAX;
-		case SignalType_GATE: return 5.0f;
+		case SignalType_GATE: return ER_VOLTAGE_GATE_MAX;
 		case SignalType_Audio: return 2.5f;
 		case SignalType_VPerOct: return 8.0f;
 		default: return -1.0f;
