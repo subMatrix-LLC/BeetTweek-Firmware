@@ -46,29 +46,36 @@ void Mode_Rachet::Initialize()
 //
 
 
+	//A
 	inputOutputDescriptors[4].enabled = true;
 	inputOutputDescriptors[4].numAugments = 5;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[4].augments[0].signalType = EuroRack::SignalType_CV;
+
 	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[4].augments[1].signalType = EuroRack::SignalType_CV;
+
 	inputOutputDescriptors[4].augments[2].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[4].augments[2].signalType = EuroRack::SignalType_LRGSIGNAL;
+
 	inputOutputDescriptors[4].augments[3].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[4].augments[3].signalType = EuroRack::SignalType_LRGSIGNAL;
+
 	inputOutputDescriptors[4].augments[4].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[4].augments[4].signalType = EuroRack::SignalType_CV;
 
 
+	//B
 	inputOutputDescriptors[5].enabled = true;
 	inputOutputDescriptors[5].augments[0].baseColor = MathExtras::Color::CYAN;
 	inputOutputDescriptors[5].augments[0].signalBehalvior = EuroRack::SignalBehalvior_NormalLinear;
 	inputOutputDescriptors[5].augments[0].signalType = EuroRack::SignalType_CV;
 
-
+	//C
 	inputOutputDescriptors[6].enabled = true;
 	inputOutputDescriptors[6].augments[0].baseColor = MathExtras::Color::BLUE;
 
+	//D
 	inputOutputDescriptors[7].enabled = true;
 	inputOutputDescriptors[7].numAugments = 2;
 	inputOutputDescriptors[7].augments[0].baseColor = MathExtras::Color::MAGENTA;
@@ -115,7 +122,7 @@ void Mode_Rachet::AudioDSPFunction(float sampleTime, int bufferSwap)
 
 
 
-	//put distance on first output
+	//put distance on first output (range -1 to 1)
 	float distance = (ratchetAngle - accumAngle);
 	if(inputOutputDescriptors[4].curAugment == 0)
 	{
@@ -134,13 +141,13 @@ void Mode_Rachet::AudioDSPFunction(float sampleTime, int bufferSwap)
 	}
 	else if(inputOutputDescriptors[4].curAugment == 3)
 	{
-		//(0 to 5)
-		SetDacVolts(0, distance*ER_VOLTAGE_GATE_MAX + ER_VOLTAGE_GATE_MAX);
+		//(0 to 8)
+		SetDacVolts(0, distance*ER_VOLTAGE_OUT_MAX*0.5f + ER_VOLTAGE_OUT_MAX*0.5f);
 	}
 	else if(inputOutputDescriptors[4].curAugment == 4)
 	{
-		//(0 to 8)
-		SetDacVolts(0, distance*ER_CV_VOLTAGE_MAX + ER_CV_VOLTAGE_MAX);
+		//(0 to 5)
+		SetDacVolts(0, distance*ER_VOLTAGE_GATE_MAX*0.5f + ER_CV_VOLTAGE_MAX*0.5f);
 	}
 
 
