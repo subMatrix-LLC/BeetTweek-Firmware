@@ -53,17 +53,17 @@ void Mode_Spring1::Initialize()
 	inputOutputDescriptors[1].augments[2].signalType = EuroRack::SignalType_SMSIGNAL_1;
 	inputOutputDescriptors[1].augments[2].signalBehalvior = EuroRack::SignalBehalvior_NormalLinear;
 
-
+	//A
 	inputOutputDescriptors[4].enabled = true;
-	inputOutputDescriptors[4].numAugments = 6;
+	inputOutputDescriptors[4].numAugments = 5;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::BLUE;
 	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::BLUE;
 	inputOutputDescriptors[4].augments[2].baseColor = MathExtras::Color::BLUE;
 	inputOutputDescriptors[4].augments[3].baseColor = MathExtras::Color::BLUE;
 	inputOutputDescriptors[4].augments[4].baseColor = MathExtras::Color::BLUE;
-	inputOutputDescriptors[4].augments[5].baseColor = MathExtras::Color::BLUE;
 
 
+	//B
 	inputOutputDescriptors[5].enabled = true;
 	inputOutputDescriptors[5].funcCombo = true;
 	inputOutputDescriptors[5].augments[0].baseColor = MathExtras::Color::RED;
@@ -71,7 +71,9 @@ void Mode_Spring1::Initialize()
 	inputOutputDescriptors[5].augments[2].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[5].augments[3].baseColor = MathExtras::Color::RED;
 	inputOutputDescriptors[5].augments[4].baseColor = MathExtras::Color::RED;
-	inputOutputDescriptors[5].numAugments = 5;
+	inputOutputDescriptors[5].augments[5].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[5].augments[6].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[5].numAugments = 7;
 
 
 	inputOutputDescriptors[6].enabled = true;
@@ -101,47 +103,36 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 	//cap led rotation rate at some multiple of actual freq, maxed to 1/8  update rate.
 	float capUpdateRateFactor = 0.125f;
 
+
 	if(inputOutputDescriptors[5].curAugment == 0)
 	{
-
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-
-//		if(MathExtras::Abs(driveTorque) > 0.5f)
-//		{
-//			LEDManager.SetLEDRingRangeLinear_Float(LEDPanelManager::RINGIDENTIFIER_OUTER, angleTotal-driveTorque*(1.0f/8.0f), angleTotal,
-//					(MathExtras::Color*)&MathExtras::Color::YELLOW,
-//					(MathExtras::Color*)&MathExtras::Color::YELLOW,
-//					1/8.0f);
-//		}
-
-
-
-		StandardPanelLEDDraw();
-//
-
 	}
 	else if(inputOutputDescriptors[5].curAugment == 1)
 	{
 		// Fixed LED section for augment 1
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		StandardPanelLEDDraw();
 		LEDManager.SetLEDOuterRing_Float(0.0f, 255, 0, 0); // Fixed red LED at 0 degrees
 	}
 	else if(inputOutputDescriptors[5].curAugment == 2)
 	{
 		// Fixed LED section for augment 2
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		StandardPanelLEDDraw();
 		LEDManager.SetLEDOuterRing_Float(0.25f, 0, 255, 0); // Fixed green LED at 90 degrees
 	}
 	else if(inputOutputDescriptors[5].curAugment == 3)
 	{
 		// Fixed LED section for augment 3
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		StandardPanelLEDDraw();
 		LEDManager.SetLEDOuterRing_Float(0.5f, 0, 0, 255); // Fixed blue LED at 180 degrees
 	}
 	else if(inputOutputDescriptors[5].curAugment == 4)
+	{
+		// Fixed LED section for augment 3
+		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
+		LEDManager.SetLEDOuterRing_Float(0.5f, 0, 0, 255); // Fixed blue LED at 180 degrees
+	}
+	else if(inputOutputDescriptors[5].curAugment == 5)
 	{
 
 		curLFO1OutputFreqLEDCapped = MathExtras::ClampInclusive(curLFO1OutputFreq, -capUpdateRateFactor/sampleTime, capUpdateRateFactor/sampleTime);
@@ -183,7 +174,6 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 
 
 
-
 		LEDManager.SetLEDRingRangeLinear_Float(LEDPanelManager::RINGIDENTIFIER_INNER, clock1AngleLEDCapped, clock1AngleLEDCapped + clock1Span,
 						&color1,
 						&color1,
@@ -196,10 +186,8 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 
 		LEDManager.SetLEDOuterRing_Float(targetAngleLEDRing,  0, LED_BASE_BRIGHTNESS_255, 0);
 
-
-		StandardPanelLEDDraw();
 	}
-	else if(inputOutputDescriptors[5].curAugment == 5)
+	else if(inputOutputDescriptors[5].curAugment == 6)
 	{
 		curLFO2OutputFreqLEDCapped = MathExtras::ClampInclusive(curLFO2OutputFreq, -capUpdateRateFactor/sampleTime, capUpdateRateFactor/sampleTime);
 		float Percent2SLOW = (MathExtras::Abs(capUpdateRateFactor/sampleTime) - MathExtras::Abs(curLFO2OutputFreqLEDCapped))/MathExtras::Abs(capUpdateRateFactor/sampleTime);
@@ -243,19 +231,15 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 						&color2Dark,
 						1.0f);
 
-
-
 		{
 		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
 
 		LEDManager.SetLEDOuterRing_Float(targetAngleLEDRing,  0, LED_BASE_BRIGHTNESS_255, 0);
 
-
-
-		StandardPanelLEDDraw();
 		}
 	}
-
+	
+	StandardPanelLEDDraw();
 
 	LEDManager.SetLEDOuterRing_Float(-snapFilteredMotorAngle,        inputOutputDescriptors[4].CurAugment().baseColor.r_*LED_BASE_BRIGHTNESS_255,
 			inputOutputDescriptors[4].CurAugment().baseColor.g_*LED_BASE_BRIGHTNESS_255,
@@ -311,35 +295,73 @@ void Mode_Spring1::AudioDSPFunction(float sampleTime, int bufferSwap)
 	}
 
 
-	SetDacVolts(0, MotorAngleToVolts(snapFilteredMotorAngle));
+	//A
+	if(inputOutputDescriptors[4].curAugment == 0)
+	{
+		//(-2.5 to 2.5)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX);
 
+		inputOutputDescriptors[4].freq = 0;
+	}
+	else if(inputOutputDescriptors[4].curAugment == 1)
+	{
+		//(-5 to 5)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_GATE_MAX);
+		inputOutputDescriptors[4].freq = 0;
+	}
+	else if(inputOutputDescriptors[4].curAugment == 2)
+	{
+		//(-8 to 8)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_OUT_MAX);
+		inputOutputDescriptors[4].freq = 0;
+	}
+	else if(inputOutputDescriptors[4].curAugment == 3)
+	{
+		//(0 to 8)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_OUT_MAX*0.5 + ER_VOLTAGE_OUT_MAX*0.5);
+		inputOutputDescriptors[4].freq = 0;
+	}
+	else if(inputOutputDescriptors[4].curAugment == 4)
+	{
+		//(0 to 5)
+		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_GATE_MAX*0.5f + ER_VOLTAGE_GATE_MAX*0.5f);
+		inputOutputDescriptors[4].freq = 0;
+	}
+
+
+	//B
 	if(inputOutputDescriptors[5].curAugment == 0)
 	{
-
-		//angle error
+		//(-2.5 to 2.5)
 		SetDacVolts(1, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX);
 
 		inputOutputDescriptors[5].freq = 0;
 	}
 	else if(inputOutputDescriptors[5].curAugment == 1)
 	{
-		//angle error (amplified 2X)
+		//(-5 to 5)
 		SetDacVolts(1, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX*2);
 		inputOutputDescriptors[5].freq = 0;
 	}
 	else if(inputOutputDescriptors[5].curAugment == 2)
 	{
-		//angle error (Unipolar)
-		SetDacVolts(1, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX + ER_CV_VOLTAGE_MAX);
+		//(-8 to 8)
+		SetDacVolts(1, snapFilteredMotorAngleError*ER_VOLTAGE_OUT_MAX);
 		inputOutputDescriptors[5].freq = 0;
 	}
 	else if(inputOutputDescriptors[5].curAugment == 3)
 	{
-		//angle error
-		SetDacVolts(1, snapFilteredMotorAngleError*8);
+		//(0 to 8)
+		SetDacVolts(1, snapFilteredMotorAngleError*ER_VOLTAGE_OUT_MAX*0.5 + ER_VOLTAGE_OUT_MAX*0.5);
 		inputOutputDescriptors[5].freq = 0;
 	}
 	else if(inputOutputDescriptors[5].curAugment == 4)
+	{
+		//(0 to 5)
+		SetDacVolts(1, snapFilteredMotorAngleError*ER_VOLTAGE_GATE_MAX*0.5 + ER_VOLTAGE_GATE_MAX*0.5);
+		inputOutputDescriptors[5].freq = 0;
+	}
+	else if(inputOutputDescriptors[5].curAugment == 5)
 	{
 		const float freqPerKnobRotation = 60.0f;
 
@@ -348,83 +370,37 @@ void Mode_Spring1::AudioDSPFunction(float sampleTime, int bufferSwap)
 		curOsc1OutputSin = arm_sin_f32(theta1);
 		curOsc1OutputCos = arm_sin_f32(M_PI_2 + theta1);
 
-
-
 		SetDacVolts(1, curOsc1OutputCos*ER_CV_VOLTAGE_MAX);
 
-
-
 		timeAccum += sampleTime*(snapFilteredMotorAngleError*(1.0f+adcVolts[1]/ER_VOLTAGE_OUT_MAX));// + speedCorrectionTerm*(1.0f-deadZoneRemap);
-
-
 		//keep floating precision
 		timeAccum = MathExtras::WrapMinMax(timeAccum, 0.0f, 1.0f);
-
-
 		//update current frequency
 		curLFO1OutputFreq = freqPerKnobRotation*snapFilteredMotorAngleError*(1.0f+adcVolts[1]/ER_VOLTAGE_OUT_MAX);
 		inputOutputDescriptors[5].freq = curLFO1OutputFreq;
 		inputOutputDescriptors[6].freq = curLFO1OutputFreq;
-
-
-
 	}
-	else if(inputOutputDescriptors[5].curAugment == 5)
+	else if(inputOutputDescriptors[5].curAugment == 6)
 	{
 		//put Sinusoid with frequency adjusted by torque
-
 		curLFO2OutputFreq += snapFilteredMotorAngleError*sampleTime*10.0*(1.0f+adcVolts[1]/ER_VOLTAGE_OUT_MAX);
 		inputOutputDescriptors[5].freq = curLFO2OutputFreq;
 		inputOutputDescriptors[6].freq = curLFO2OutputFreq;
-
-
 		theta2 = timeAccum2*M_TWO_PI;
-
 		curOsc2OutputSin = arm_sin_f32(theta2 );
 		curOsc2OutputCos = arm_sin_f32(M_PI_2 + theta2);
-
 		SetDacVolts(1, MotorAngleToVolts(curOsc2OutputCos));
-
 		//Advance time proportional to frequency...
 		timeAccum2 += sampleTime*curLFO2OutputFreq;
-
 		//keep floating precision
 		timeAccum2 = MathExtras::WrapMinMax(timeAccum2, 0.0f, 1.0f);
-
-
 	}
 
-	if(inputOutputDescriptors[4].curAugment == 0)
-	{
-		//angle error (-2.5 to 2.5)
-		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX);
 
-		inputOutputDescriptors[4].freq = 0;
-	}
-	else if(inputOutputDescriptors[4].curAugment == 1)
-	{
-		//angle error (-5 to 5)
-		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_GATE_MAX);
-		inputOutputDescriptors[4].freq = 0;
-	}
-	else if(inputOutputDescriptors[4].curAugment == 2)
-	{
-		//angle error (0 to 5)
-		SetDacVolts(0, snapFilteredMotorAngleError*ER_CV_VOLTAGE_MAX + ER_CV_VOLTAGE_MAX);
-		inputOutputDescriptors[4].freq = 0;
-	}
-	else if(inputOutputDescriptors[4].curAugment == 3)
-	{
-		//angle error (-8 to 8)
-		SetDacVolts(0, snapFilteredMotorAngleError*ER_VOLTAGE_OUT_MAX);
-		inputOutputDescriptors[4].freq = 0;
-	}
-	else if(inputOutputDescriptors[4].curAugment == 4)
-	{
-		//angle error (0 to 8)
-		SetDacVolts(0, snapFilteredMotorAngleError*(ER_VOLTAGE_OUT_MAX*0.5f) + (ER_VOLTAGE_OUT_MAX*0.5f));
-		inputOutputDescriptors[4].freq = 0;
-	}
+
+
+
+	
 
 }
 
