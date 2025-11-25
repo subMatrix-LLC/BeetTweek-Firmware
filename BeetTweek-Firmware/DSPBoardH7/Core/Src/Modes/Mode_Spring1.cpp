@@ -103,34 +103,28 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 	//cap led rotation rate at some multiple of actual freq, maxed to 1/8  update rate.
 	float capUpdateRateFactor = 0.125f;
 
+	//draw the main error ring.
+	DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
 
 	if(inputOutputDescriptors[5].curAugment == 0)
 	{
-		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 1)
 	{
-		// Fixed LED section for augment 1
-		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		LEDManager.SetLEDOuterRing_Float(0.0f, 255, 0, 0); // Fixed red LED at 0 degrees
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 2)
 	{
-		// Fixed LED section for augment 2
-		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		LEDManager.SetLEDOuterRing_Float(0.25f, 0, 255, 0); // Fixed green LED at 90 degrees
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 3)
 	{
-		// Fixed LED section for augment 3
-		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		LEDManager.SetLEDOuterRing_Float(0.5f, 0, 0, 255); // Fixed blue LED at 180 degrees
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 4)
 	{
-		// Fixed LED section for augment 3
-		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
-		LEDManager.SetLEDOuterRing_Float(0.5f, 0, 0, 255); // Fixed blue LED at 180 degrees
+
 	}
 	else if(inputOutputDescriptors[5].curAugment == 5)
 	{
@@ -181,8 +175,6 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 
 
 
-		//draw current torque, and green target
-		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
 
 		LEDManager.SetLEDOuterRing_Float(targetAngleLEDRing,  0, LED_BASE_BRIGHTNESS_255, 0);
 
@@ -232,7 +224,6 @@ void Mode_Spring1::UpdateLEDS(float sampleTime)
 						1.0f);
 
 		{
-		DrawErrorRing(targetAngleLEDRing, -snapFilteredMotorAngle);
 
 		LEDManager.SetLEDOuterRing_Float(targetAngleLEDRing,  0, LED_BASE_BRIGHTNESS_255, 0);
 
