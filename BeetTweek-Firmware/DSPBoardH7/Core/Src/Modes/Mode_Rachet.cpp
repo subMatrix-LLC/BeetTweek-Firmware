@@ -46,21 +46,40 @@ void Mode_Rachet::Initialize()
 //
 
 
+	//A
 	inputOutputDescriptors[4].enabled = true;
+	inputOutputDescriptors[4].numAugments = 5;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[0].signalType = EuroRack::SignalType_CV;
 
+	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[1].signalType = EuroRack::SignalType_CV;
+
+	inputOutputDescriptors[4].augments[2].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[2].signalType = EuroRack::SignalType_LRGSIGNAL;
+
+	inputOutputDescriptors[4].augments[3].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[3].signalType = EuroRack::SignalType_LRGSIGNAL;
+
+	inputOutputDescriptors[4].augments[4].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[4].augments[4].signalType = EuroRack::SignalType_CV;
+
+
+	//B
 	inputOutputDescriptors[5].enabled = true;
 	inputOutputDescriptors[5].augments[0].baseColor = MathExtras::Color::CYAN;
 	inputOutputDescriptors[5].augments[0].signalBehalvior = EuroRack::SignalBehalvior_NormalLinear;
 	inputOutputDescriptors[5].augments[0].signalType = EuroRack::SignalType_CV;
 
-
+	//C
 	inputOutputDescriptors[6].enabled = true;
 	inputOutputDescriptors[6].augments[0].baseColor = MathExtras::Color::BLUE;
 
+	//D
 	inputOutputDescriptors[7].enabled = true;
+	inputOutputDescriptors[7].numAugments = 2;
 	inputOutputDescriptors[7].augments[0].baseColor = MathExtras::Color::MAGENTA;
-
+	inputOutputDescriptors[7].augments[1].baseColor = MathExtras::Color::MAGENTA;
 
 
 
@@ -101,19 +120,54 @@ void Mode_Rachet::AudioDSPFunction(float sampleTime, int bufferSwap)
 {
 	float accumAngle = MotorAngleStateGetCurrentAccumulatedAnglef(&LocalMotorAngleState);
 
-	//put distance on first output
+
+
+	//put distance on first output (range -1 to 1)
 	float distance = (ratchetAngle - accumAngle);
-	SetDacVolts(0, MotorAngleToVolts(distance*2.0f));
+	if(inputOutputDescriptors[4].curAugment == 0)
+	{
+		//(-2.5 to 2.5)
+		SetDacVolts(0, distance*ER_CV_VOLTAGE_MAX);
+	}
+	else if(inputOutputDescriptors[4].curAugment == 1)
+	{
+		//(-5 to 5)
+		SetDacVolts(0, distance*ER_VOLTAGE_GATE_MAX);
+	}
+	else if(inputOutputDescriptors[4].curAugment == 2)
+	{
+		//(-8 to 8)
+		SetDacVolts(0, distance*ER_VOLTAGE_OUT_MAX);
+	}
+	else if(inputOutputDescriptors[4].curAugment == 3)
+	{
+		//(0 to 8)
+		SetDacVolts(0, distance*ER_VOLTAGE_OUT_MAX*0.5f + ER_VOLTAGE_OUT_MAX*0.5f);
+	}
+	else if(inputOutputDescriptors[4].curAugment == 4)
+	{
+		//(0 to 5)
+		SetDacVolts(0, distance*ER_VOLTAGE_GATE_MAX*0.5f + ER_CV_VOLTAGE_MAX*0.5f);
+	}
+
 
 	//Non-linear distance on 2nd output
-	SetDacVolts(1, (MathExtras::Ln(distance + 0.5f)+0.693147f)*2.5f);
+	SetDacVolts(1, (MathExtras::Ln(distance + 0.5f)+0.693147f)*ER_CV_VOLTAGE_MAX);
 
 
 	//Sin of angle difference
 	float curOutputSin = arm_sin_f32(distance*M_PI_2*16.0f);
 	SetDacVolts(2, curOutputSin*ER_CV_VOLTAGE_MAX);
 
-	SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*1.0f);
+	//angular velocity
+	if(inputOutputDescriptors[7].curAugment == 0)
+	{
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*1.0f);
+	}
+	else if(inputOutputDescriptors[7].curAugment == 1)
+	{
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*2.0f);
+	}
 
 }
 

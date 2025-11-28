@@ -35,7 +35,7 @@ void Mode_Chords::Initialize() {
 
 	inputOutputDescriptors[0].enabled = true;
 	inputOutputDescriptors[0].augments[0].signalType = EuroRack::SignalType_VPerOct;
-	inputOutputDescriptors[1].augments[0].baseColor = MathExtras::Color::RED;
+	inputOutputDescriptors[0].augments[0].baseColor = MathExtras::Color::RED;
 
 	inputOutputDescriptors[1].enabled = true;
 	inputOutputDescriptors[1].numAugments = 2;

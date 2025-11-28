@@ -43,26 +43,45 @@ void Mode_TorqueFriction::Initialize() {
 	inputOutputDescriptors[1].augments[1].baseColor = MathExtras::Color::YELLOW;
 	inputOutputDescriptors[1].augments[1].defaultVoltVal = 0.0f;
 
-
+	/////////////////////////////
+	//////////////////////////////
 
 	inputOutputDescriptors[4].enabled = true;
+	inputOutputDescriptors[4].numAugments = 5;
 	inputOutputDescriptors[4].augments[0].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[1].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[2].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[3].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[4].augments[4].baseColor = MathExtras::Color::BLUE;
 
 	inputOutputDescriptors[5].enabled = true;
+	inputOutputDescriptors[5].numAugments = 5;
 	inputOutputDescriptors[5].augments[0].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[5].augments[1].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[5].augments[2].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[5].augments[3].baseColor = MathExtras::Color::BLUE;
+	inputOutputDescriptors[5].augments[4].baseColor = MathExtras::Color::BLUE;
+
 
 	inputOutputDescriptors[6].enabled = true;
+	inputOutputDescriptors[6].numAugments = 5;
 	inputOutputDescriptors[6].augments[0].baseColor = MathExtras::Color::YELLOW;
+	inputOutputDescriptors[6].augments[1].baseColor = MathExtras::Color::YELLOW;
+	inputOutputDescriptors[6].augments[2].baseColor = MathExtras::Color::YELLOW;
+	inputOutputDescriptors[6].augments[3].baseColor = MathExtras::Color::YELLOW;
+	inputOutputDescriptors[6].augments[4].baseColor = MathExtras::Color::YELLOW;
 
 
 	inputOutputDescriptors[7].enabled = true;
+	inputOutputDescriptors[7].numAugments = 5;
 	inputOutputDescriptors[7].augments[0].baseColor = MathExtras::Color::MAGENTA;
-
+	inputOutputDescriptors[7].augments[1].baseColor = MathExtras::Color::MAGENTA;
+	inputOutputDescriptors[7].augments[2].baseColor = MathExtras::Color::MAGENTA;
+	inputOutputDescriptors[7].augments[3].baseColor = MathExtras::Color::MAGENTA;
+	inputOutputDescriptors[7].augments[4].baseColor = MathExtras::Color::MAGENTA;
 
 }
 
-//inline void Mode_Torque1::UnInitialize() {
-//}
 
 
 
@@ -95,21 +114,138 @@ inline void Mode_TorqueFriction::UpdateLEDS(float sampleTime)
 }
 
 inline void Mode_TorqueFriction::AudioDSPFunction(float sampleTime, int bufferSwap)
-{
-
-
-	//put angle on 1st output
-	SetDacVolts(0, MotorAngleToVolts(MathExtras::WrapMinMax(LocalMotorAngleState.currentAngle,-0.5f,0.5f)*2.0f));
-
-
+{	
+	
+	
 	//Sin and cos of current angle
 	float theta = LocalMotorAngleState.currentAngle*M_TWO_PI;
 	float curOutputSin = arm_sin_f32(theta);
-	SetDacVolts(1, MotorAngleToVolts(curOutputSin));
+	
+	//angle from -1 to 1
+	float angleSig = MathExtras::WrapMinMax(LocalMotorAngleState.currentAngle, -0.5f, 0.5f)*2.0f;
 
-	SetDacVolts(2, MotorAngleToVolts(driveTorque));
 
-	SetDacVolts(3, -MotorAngleToVolts(LocalMotorAngleState.currentAngularVelFiltered*0.1f));
+	//A
+
+	//put angle on 1st output
+	if(inputOutputDescriptors[4].curAugment == 0)
+	{
+		//(-2.5 to 2.5)
+		SetDacVolts(0, angleSig*ER_CV_VOLTAGE_MAX);
+	}
+
+	if(inputOutputDescriptors[4].curAugment == 1)
+	{
+		//(-5 to 5)
+		SetDacVolts(0, angleSig*ER_CV_VOLTAGE_MAX*2);
+	}
+
+	if(inputOutputDescriptors[4].curAugment == 2 )
+	{
+		//(-8 to 8)
+		SetDacVolts(0, angleSig*ER_VOLTAGE_OUT_MAX);
+	}
+	if(inputOutputDescriptors[4].curAugment == 3 )
+	{
+		//(0 to 8)
+		SetDacVolts(0, angleSig*ER_VOLTAGE_OUT_MAX*0.5 + ER_VOLTAGE_OUT_MAX*0.5);
+	}
+	if(inputOutputDescriptors[4].curAugment == 4 )
+	{
+		//(0 to 5)
+		SetDacVolts(0, angleSig*ER_VOLTAGE_GATE_MAX*0.5 + ER_VOLTAGE_GATE_MAX*0.5);
+	}
+
+
+	//B
+
+	if(inputOutputDescriptors[5].curAugment == 0)
+	{
+		//(-2.5 to 2.5)
+		SetDacVolts(1, curOutputSin*ER_CV_VOLTAGE_MAX);
+	}
+	else if(inputOutputDescriptors[5].curAugment == 1)
+	{
+		//(-5 to 5)
+		SetDacVolts(1, curOutputSin*ER_CV_VOLTAGE_MAX*2);
+	}
+	else if(inputOutputDescriptors[5].curAugment == 2)
+	{
+		//(-8 to 8)
+		SetDacVolts(1, curOutputSin*ER_VOLTAGE_OUT_MAX);
+	}
+	else if(inputOutputDescriptors[5].curAugment == 3)
+	{
+		//(0 to 8)
+		SetDacVolts(1, curOutputSin*ER_VOLTAGE_OUT_MAX*0.5 + ER_VOLTAGE_OUT_MAX*0.5);
+	}
+	else if(inputOutputDescriptors[5].curAugment == 4)
+	{
+		//(0 to 5)
+		SetDacVolts(1, curOutputSin*ER_VOLTAGE_GATE_MAX*0.5 + ER_VOLTAGE_GATE_MAX*0.5);
+	}
+
+
+
+	//C
+	const float tweek = 0.7;
+	float Csig = driveTorque*tweek;
+	if(inputOutputDescriptors[6].curAugment == 0)
+	{
+		//(-2.5 to 2.5)
+		SetDacVolts(2, Csig*ER_CV_VOLTAGE_MAX);
+	}
+	else if(inputOutputDescriptors[6].curAugment == 1)
+	{
+		//(-5 to 5)
+		SetDacVolts(2, Csig*ER_CV_VOLTAGE_MAX*2);
+	}
+	else if(inputOutputDescriptors[6].curAugment == 2)
+	{
+		//(-8 to 8)
+		SetDacVolts(2, Csig*ER_VOLTAGE_OUT_MAX);
+	}
+	else if(inputOutputDescriptors[6].curAugment == 3)
+	{
+		//(0 to 8)
+		SetDacVolts(2, Csig*ER_VOLTAGE_OUT_MAX*0.5 + ER_VOLTAGE_OUT_MAX*0.5);
+	}
+	else if(inputOutputDescriptors[6].curAugment == 4)
+	{
+		//(0 to 5)
+		SetDacVolts(2, Csig*ER_VOLTAGE_GATE_MAX*0.5 + ER_VOLTAGE_GATE_MAX*0.5);
+	}
+
+
+
+	// D
+
+	if(inputOutputDescriptors[7].curAugment == 0)
+	{
+		//(-2.5 to 2.5)
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*ER_CV_VOLTAGE_MAX);
+	}
+	else if(inputOutputDescriptors[7].curAugment == 1)
+	{
+		//(-5 to 5)
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*ER_CV_VOLTAGE_MAX*2.0f);
+	}
+	else if(inputOutputDescriptors[7].curAugment == 2)
+	{
+		//(-8 to 8)
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*ER_VOLTAGE_OUT_MAX);
+	}
+	else if(inputOutputDescriptors[7].curAugment == 3)
+	{
+		//(0 to 8)
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*ER_VOLTAGE_OUT_MAX*0.5f + ER_VOLTAGE_OUT_MAX*0.5f);
+	}
+	else if(inputOutputDescriptors[7].curAugment == 4)
+	{
+		//(0 to 5)
+		SetDacVolts(3, LocalMotorAngleState.currentAngularVelFiltered*ER_VOLTAGE_GATE_MAX*0.5f + ER_VOLTAGE_GATE_MAX*0.5f);
+	}
+
 
 }
 

@@ -47,7 +47,7 @@ extern "C" {
 
 
 
-static const uint32_t firmwareVersion = 20;
+static const uint32_t firmwareVersion = 21;
 extern volatile int fullyStartedUp;
 extern volatile int panelReversed;
 
